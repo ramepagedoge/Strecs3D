@@ -452,7 +452,7 @@ void DensitySlider::drawAxisLabels(QPainter& painter, const SliderBounds& bounds
     painter.translate(leftLabelX, centerY);
     painter.rotate(-90);
     QRect leftTextRect(-labelHeight / 2, -40, labelHeight, 80);
-    painter.drawText(leftTextRect, Qt::AlignCenter, "Stress[Pa]");
+    painter.drawText(leftTextRect, Qt::AlignCenter, tr("Stress[Pa]"));
     painter.restore();
 
     // 右側ラベル: Infill Density [%]
@@ -461,6 +461,6 @@ void DensitySlider::drawAxisLabels(QPainter& painter, const SliderBounds& bounds
     painter.translate(rightLabelX, centerY);
     painter.rotate(-90);
     QRect rightTextRect(-labelHeight / 2, -40, labelHeight, 80);
-    painter.drawText(rightTextRect, Qt::AlignCenter, "Infill Density [%]");
+    painter.drawText(rightTextRect, Qt::AlignCenter, tr("Infill Density [%]"));
     painter.restore();
 } 

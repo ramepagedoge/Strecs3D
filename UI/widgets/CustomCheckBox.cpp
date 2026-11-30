@@ -32,5 +32,5 @@ void CustomCheckBox::handleClicked() {
 void CustomCheckBox::updateIcon() {
     setIcon(checked ? iconChecked : iconUnchecked);
     setIconSize(QSize(24, 24));
-    setToolTip(checked ? "表示" : "非表示");
+    setToolTip(checked ? tr("Visible") : tr("Hidden"));
 } 

@@ -30,29 +30,6 @@ private:
     QString m_url;
 };
 
-static const QVector<GuideWidget::LinkCard> LINK_CARDS = {
-    {"GitHub Wiki",
-     "Official documentation and usage guide for Strecs3D",
-     "https://github.com/tomohiron907/Strecs3D/wiki",
-     "GitHub", QColor("#238636")},
-    {"Qiita Article",
-     "Technical article about Strecs3D development",
-     "https://qiita.com/tags/strecs3d",
-     "Qiita", QColor("#55C500")},
-    {"X (Twitter) #Strecs3D",
-     "Community posts and updates on X",
-     "https://x.com/hashtag/Strecs3D?src=hashtag_click",
-     "X", QColor("#1DA1F2")},
-    {"Reddit Post",
-     "Discussion on r/3Dprinting about Strecs3D",
-     "https://www.reddit.com/r/3Dprinting/comments/1mls4lq/i_created_strecs3d_a_free_infill_optimizer_that/",
-     "Reddit", QColor("#FF4500")},
-    {"YouTube Video",
-     "Video demonstration of Strecs3D",
-     "https://youtu.be/GLfKM9WXlbM?si=9hY99iBu64vkSdFh",
-     "YouTube", QColor("#FF0000")},
-};
-
 GuideWidget::GuideWidget(QWidget* parent)
     : QWidget(parent)
 {
@@ -61,6 +38,29 @@ GuideWidget::GuideWidget(QWidget* parent)
 
 void GuideWidget::setupUI()
 {
+    const QVector<GuideWidget::LinkCard> linkCards = {
+        {tr("GitHub Wiki"),
+         tr("Official documentation and usage guide for Strecs3D"),
+         "https://github.com/tomohiron907/Strecs3D/wiki",
+         "GitHub", QColor("#238636")},
+        {tr("Qiita Article"),
+         tr("Technical article about Strecs3D development"),
+         "https://qiita.com/tags/strecs3d",
+         "Qiita", QColor("#55C500")},
+        {tr("X (Twitter) #Strecs3D"),
+         tr("Community posts and updates on X"),
+         "https://x.com/hashtag/Strecs3D?src=hashtag_click",
+         "X", QColor("#1DA1F2")},
+        {tr("Reddit Post"),
+         tr("Discussion on r/3Dprinting about Strecs3D"),
+         "https://www.reddit.com/r/3Dprinting/comments/1mls4lq/i_created_strecs3d_a_free_infill_optimizer_that/",
+         "Reddit", QColor("#FF4500")},
+        {tr("YouTube Video"),
+         tr("Video demonstration of Strecs3D"),
+         "https://youtu.be/GLfKM9WXlbM?si=9hY99iBu64vkSdFh",
+         "YouTube", QColor("#FF0000")},
+    };
+
     QVBoxLayout* mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
 
@@ -87,7 +87,7 @@ void GuideWidget::setupUI()
         m_gridLayout->setColumnStretch(c, 1);
     }
 
-    for (const auto& card : LINK_CARDS) {
+    for (const auto& card : linkCards) {
         QFrame* cardWidget = createCard(card);
         int index = m_cardWidgets.size();
         int row = index / COLUMNS;

@@ -27,9 +27,10 @@ signals:
 private slots:
     void onMinDensityEditingFinished();
     void onMaxDensityEditingFinished();
-    void onSlicerTypeChanged(const QString& text);
-    void onMaterialTypeChanged(const QString& text);
-    void onInfillPatternChanged(const QString& text);
+    void onLanguageChanged(int index);
+    void onSlicerTypeChanged(int index);
+    void onMaterialTypeChanged(int index);
+    void onInfillPatternChanged(int index);
     void onSafetyFactorEditingFinished();
     void onZStressFactorEditingFinished();
     void onRegionCountEditingFinished();
@@ -41,6 +42,7 @@ private:
     void loadSettings();
 
     // UI setup helpers
+    QWidget* createLanguageGroup();
     QWidget* createSlicerSelectionGroup();
     QWidget* createBambuPrinterGroup();
     QWidget* createMaterialSelectionGroup();
@@ -59,6 +61,7 @@ private:
     QString getComboBoxStyle() const;
     QString getButtonStyle() const;
 
+    QComboBox* m_languageComboBox;
     QLineEdit* m_minDensityEdit;
     QLineEdit* m_maxDensityEdit;
     QIntValidator* m_densityValidator;

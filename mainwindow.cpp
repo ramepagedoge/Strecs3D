@@ -138,7 +138,7 @@ void MainWindow::connectProcessManagerSignals()
         });
         connect(sw, &SettingsWidget::slicerTypeChanged, this, [this](const QString& slicerType) {
             if (auto* btn = ui->getExport3mfButton()) {
-                btn->setText(QString("Export 3MF for %1").arg(slicerType));
+                btn->setText(tr("Export 3MF for %1").arg(slicerType));
             }
         });
     }
@@ -168,9 +168,9 @@ MainWindow::~MainWindow()
 void MainWindow::openVTKFile()
 {
     QString fileName = QFileDialog::getOpenFileName(this,
-                                                     "Open VTK File",
+                                                     tr("Open VTK File"),
                                                      "",
-                                                     "VTK Files (*.vtu)");
+                                                     tr("VTK Files (*.vtu)"));
     if (fileName.isEmpty()) {
         return;
     }
@@ -196,9 +196,9 @@ void MainWindow::openVTKFile()
 void MainWindow::openSTEPFile()
 {
     QString fileName = QFileDialog::getOpenFileName(this,
-                                                     "Open STEP File",
+                                                     tr("Open STEP File"),
                                                      QDir::homePath(),
-                                                     "STEP Files (*.step *.stp)");
+                                                     tr("STEP Files (*.step *.stp)"));
     loadSTEPFile(fileName);
 }
 

@@ -225,7 +225,7 @@ void SceneRenderer::removeScalarBar() {
 
 void SceneRenderer::handleStlFileLoadError(const std::exception& e, QWidget* parent) {
     std::cerr << "Error loading STL files: " << e.what() << std::endl;
-    QMessageBox::critical(parent, "エラー",
-                          QString("STLファイルの読み込みに失敗しました:\n%1")
+    QMessageBox::critical(parent, tr("Error"),
+                          tr("Failed to load STL files:\n%1")
                               .arg(QString::fromStdString(e.what())));
 }

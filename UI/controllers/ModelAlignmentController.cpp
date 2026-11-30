@@ -57,17 +57,17 @@ void ModelAlignmentController::alignModelToFace(int faceId)
 
     auto stepReader = uiAdapter_->getVisualizationManager()->getCurrentStepReader();
     if (!stepReader) {
-        QString msg = "Error: No valid STEP reader available.";
+        QString msg = tr("Error: No valid STEP reader available.");
         qDebug() << msg;
-        uiAdapter_->showCriticalMessage("Error", msg);
+        uiAdapter_->showCriticalMessage(tr("Error"), msg);
         return;
     }
 
     FaceGeometry geom = stepReader->getFaceGeometry(faceId);
     if (!geom.isValid) {
-        QString msg = "Error: Invalid face geometry.";
+        QString msg = tr("Error: Invalid face geometry.");
         qDebug() << msg;
-        uiAdapter_->showCriticalMessage("Error", msg);
+        uiAdapter_->showCriticalMessage(tr("Error"), msg);
         return;
     }
 

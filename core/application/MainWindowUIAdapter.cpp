@@ -122,7 +122,7 @@ void MainWindowUIAdapter::showInfoMessage(const QString& title, const QString& m
 bool MainWindowUIAdapter::showFileValidationError()
 {
     if (ui) {
-        QMessageBox::warning(qobject_cast<QWidget*>(ui), "Validation Error", "File validation failed");
+        QMessageBox::warning(qobject_cast<QWidget*>(ui), tr("Validation Error"), tr("File validation failed"));
         return false;
     }
     return false;
@@ -131,7 +131,7 @@ bool MainWindowUIAdapter::showFileValidationError()
 bool MainWindowUIAdapter::showProcessingError(const QString& errorMessage)
 {
     if (ui) {
-        QMessageBox::critical(qobject_cast<QWidget*>(ui), "Processing Error", errorMessage);
+        QMessageBox::critical(qobject_cast<QWidget*>(ui), tr("Processing Error"), errorMessage);
         return false;
     }
     return false;
@@ -140,7 +140,7 @@ bool MainWindowUIAdapter::showProcessingError(const QString& errorMessage)
 void MainWindowUIAdapter::showProcessingSuccess()
 {
     if (ui) {
-        QMessageBox::information(qobject_cast<QWidget*>(ui), "Success", "Processing completed successfully");
+        QMessageBox::information(qobject_cast<QWidget*>(ui), tr("Success"), tr("Processing completed successfully"));
     }
 }
 
@@ -308,14 +308,14 @@ void MainWindowUIAdapter::checkHighDensityWarning() {
 
     // Show warning if 2 or more regions have reached maximum density
     if (maxDensityCount >= 2) {
-        QString message = QString(
+        QString message = tr(
             "%1 of %2 regions are at maximum density (90%).\n\n"
             "Consider reviewing your design, load, or constraints."
         ).arg(maxDensityCount).arg(slider->regionCount());
 
         QMessageBox msgBox(qobject_cast<QWidget*>(ui));
         msgBox.setIcon(QMessageBox::Warning);
-        msgBox.setWindowTitle("High Density Warning");
+        msgBox.setWindowTitle(tr("High Density Warning"));
         msgBox.setText(message);
         msgBox.setStandardButtons(QMessageBox::Ok);
         msgBox.exec();

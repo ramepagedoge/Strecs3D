@@ -3,7 +3,6 @@
 #include <QDir>
 #include <QFile>
 #include <nlohmann/json.hpp>
-#include <fstream>
 
 using json = nlohmann::json;
 
@@ -68,33 +67,32 @@ bool SettingsManager::save() {
     j["safety"]["factor"] = m_safetyFactor;
     j["safety"]["z_stress_factor"] = m_zStressFactor;
     j["infill"]["region_count"] = m_regionCount;
+    j["ui"]["language"] = m_language;
 
     QString filePath = getSettingsFilePath();
-    std::ofstream file(filePath.toStdString());
-    if (!file.is_open()) {
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         return false;
     }
 
-    file << j.dump(2);
+    std::string dumped = j.dump(2);
+    qint64 written = file.write(dumped.data(), static_cast<qint64>(dumped.size()));
     file.close();
-    return true;
+    return written == static_cast<qint64>(dumped.size());
 }
 
 bool SettingsManager::load() {
     QString filePath = getSettingsFilePath();
     QFile qfile(filePath);
-    if (!qfile.exists()) {
+    if (!qfile.exists() || !qfile.open(QIODevice::ReadOnly)) {
         return false;
     }
 
-    std::ifstream file(filePath.toStdString());
-    if (!file.is_open()) {
-        return false;
-    }
+    QByteArray rawData = qfile.readAll();
+    qfile.close();
 
     try {
-        json j = json::parse(file);
-        file.close();
+        json j = json::parse(rawData.constData(), rawData.constData() + rawData.size());
 
         if (j.contains("infill")) {
             auto& inf = j["infill"];
@@ -144,9 +142,15 @@ bool SettingsManager::load() {
                 m_zStressFactor = sf["z_stress_factor"].get<double>();
             }
         }
+
+        if (j.contains("ui")) {
+            auto& ui = j["ui"];
+            if (ui.contains("language")) {
+                m_language = ui["language"].get<std::string>();
+            }
+        }
         return true;
     } catch (const json::exception&) {
-        file.close();
         return false;
     }
 }

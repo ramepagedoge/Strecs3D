@@ -15,9 +15,13 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScrollArea>
+#include <QCoreApplication>
+#include <QProcess>
 
 SettingsWidget::SettingsWidget(QWidget* parent)
     : QWidget(parent)
+    , m_languageComboBox(nullptr)
     , m_minDensityEdit(nullptr)
     , m_maxDensityEdit(nullptr)
     , m_densityValidator(nullptr)
@@ -42,17 +46,36 @@ SettingsWidget::SettingsWidget(QWidget* parent)
 
 void SettingsWidget::setupUI()
 {
-    QVBoxLayout* mainLayout = new QVBoxLayout(this);
+    QVBoxLayout* outerLayout = new QVBoxLayout(this);
+    outerLayout->setContentsMargins(0, 0, 0, 0);
+
+    QScrollArea* scrollArea = new QScrollArea(this);
+    scrollArea->setWidgetResizable(true);
+    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scrollArea->setStyleSheet(
+        "QScrollArea { border: none; background-color: #1a1a1a; }"
+        "QScrollBar:vertical { background: #1a1a1a; width: 8px; }"
+        "QScrollBar::handle:vertical { background: #555; border-radius: 4px; }"
+        "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }");
+
+    QWidget* contentWidget = new QWidget(scrollArea);
+    contentWidget->setStyleSheet("background-color: #1a1a1a;");
+
+    QVBoxLayout* mainLayout = new QVBoxLayout(contentWidget);
     mainLayout->setContentsMargins(40, 40, 40, 40);
     mainLayout->setSpacing(20);
     mainLayout->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
 
+    mainLayout->addWidget(createLanguageGroup());
     mainLayout->addWidget(createSlicerSelectionGroup());
     mainLayout->addWidget(createBambuPrinterGroup());
     mainLayout->addWidget(createDensitySliderGroup());
     mainLayout->addWidget(createMaterialSelectionGroup());
     mainLayout->addWidget(createSafetyGroup());
     mainLayout->addStretch();
+
+    scrollArea->setWidget(contentWidget);
+    outerLayout->addWidget(scrollArea);
 
     connectSignals();
 
@@ -159,6 +182,46 @@ QString SettingsWidget::getButtonStyle() const
         .arg(StyleManager::FONT_SIZE_LARGE);
 }
 
+QWidget* SettingsWidget::createLanguageGroup()
+{
+    QWidget* wrapper = new QWidget(this);
+    wrapper->setFixedWidth(600);
+
+    QVBoxLayout* wrapperLayout = new QVBoxLayout(wrapper);
+    wrapperLayout->setContentsMargins(0, 0, 0, 0);
+    wrapperLayout->setSpacing(5);
+
+    QLabel* title = new QLabel(tr("Language"), wrapper);
+    title->setStyleSheet(getTitleLabelStyle());
+    wrapperLayout->addWidget(title);
+
+    QFrame* container = new QFrame(wrapper);
+    container->setStyleSheet(getContainerFrameStyle());
+
+    QVBoxLayout* containerLayout = new QVBoxLayout(container);
+    containerLayout->setContentsMargins(80, 20, 80, 20);
+
+    QHBoxLayout* langRow = new QHBoxLayout();
+
+    QLabel* langLabel = new QLabel(tr("Interface Language"), container);
+    langLabel->setStyleSheet(getInputLabelStyle());
+
+    m_languageComboBox = new QComboBox(container);
+    m_languageComboBox->addItem("繁體中文 (Traditional Chinese)", "zh_TW");
+    m_languageComboBox->addItem("English", "en");
+    m_languageComboBox->setStyleSheet(getComboBoxStyle());
+    m_languageComboBox->setFixedWidth(220);
+
+    langRow->addWidget(langLabel);
+    langRow->addStretch();
+    langRow->addWidget(m_languageComboBox);
+
+    containerLayout->addLayout(langRow);
+    wrapperLayout->addWidget(container);
+
+    return wrapper;
+}
+
 QWidget* SettingsWidget::createSlicerSelectionGroup()
 {
     QWidget* wrapper = new QWidget(this);
@@ -169,7 +232,7 @@ QWidget* SettingsWidget::createSlicerSelectionGroup()
     wrapperLayout->setSpacing(5);
 
     // Title
-    QLabel* title = new QLabel("Slicer Selection", wrapper);
+    QLabel* title = new QLabel(tr("Slicer Selection"), wrapper);
     title->setStyleSheet(getTitleLabelStyle());
     wrapperLayout->addWidget(title);
 
@@ -183,13 +246,15 @@ QWidget* SettingsWidget::createSlicerSelectionGroup()
     // Export to row
     QHBoxLayout* exportRow = new QHBoxLayout();
 
-    QLabel* exportLabel = new QLabel("Export to", container);
+    QLabel* exportLabel = new QLabel(tr("Export to"), container);
     exportLabel->setStyleSheet(getInputLabelStyle());
 
     m_slicerComboBox = new QComboBox(container);
-    m_slicerComboBox->addItems({"Bambu", "Cura", "Prusa"});
+    m_slicerComboBox->addItem("Bambu Studio", "Bambu");
+    m_slicerComboBox->addItem("Cura", "Cura");
+    m_slicerComboBox->addItem("PrusaSlicer", "Prusa");
     m_slicerComboBox->setStyleSheet(getComboBoxStyle());
-    m_slicerComboBox->setFixedWidth(100);
+    m_slicerComboBox->setFixedWidth(140);
 
     exportRow->addWidget(exportLabel);
     exportRow->addStretch();
@@ -211,7 +276,7 @@ QWidget* SettingsWidget::createBambuPrinterGroup()
     wrapperLayout->setSpacing(5);
 
     // Title
-    QLabel* title = new QLabel("Bambu Studio Printer", m_bambuPrinterGroup);
+    QLabel* title = new QLabel(tr("Bambu Studio Printer"), m_bambuPrinterGroup);
     title->setStyleSheet(getTitleLabelStyle());
     wrapperLayout->addWidget(title);
 
@@ -228,16 +293,16 @@ QWidget* SettingsWidget::createBambuPrinterGroup()
     containerLayout->addWidget(m_bambuPrinterLabel);
 
     QLabel* hintLabel = new QLabel(
-        "Exported 3MF files open with this printer. To change it, save a project "
-        "with your printer in Bambu Studio and select that 3MF file.", container);
+        tr("Exported 3MF files open with this printer. To change it, save a project "
+           "with your printer in Bambu Studio and select that 3MF file."), container);
     hintLabel->setWordWrap(true);
     hintLabel->setStyleSheet("QLabel { color: #888888; border: none; }");
     containerLayout->addWidget(hintLabel);
 
     QHBoxLayout* buttonRow = new QHBoxLayout();
-    m_selectBambuPrinterButton = new QPushButton("Select 3MF...", container);
+    m_selectBambuPrinterButton = new QPushButton(tr("Select 3MF..."), container);
     m_selectBambuPrinterButton->setStyleSheet(getButtonStyle());
-    m_resetBambuPrinterButton = new QPushButton("Use Default", container);
+    m_resetBambuPrinterButton = new QPushButton(tr("Use Default"), container);
     m_resetBambuPrinterButton->setStyleSheet(getButtonStyle());
     buttonRow->addStretch();
     buttonRow->addWidget(m_selectBambuPrinterButton);
@@ -254,22 +319,22 @@ void SettingsWidget::updateBambuPrinterGroup()
     const auto projectSettings = BambuProjectSettings::loadCurrent();
     const QString printerName = projectSettings
         ? QString::fromStdString(projectSettings->printerName())
-        : QString("Unknown");
-    m_bambuPrinterLabel->setText("Printer: " + printerName);
-    m_bambuPrinterGroup->setVisible(m_slicerComboBox->currentText() == "Bambu");
+        : tr("Unknown");
+    m_bambuPrinterLabel->setText(tr("Printer: %1").arg(printerName));
+    m_bambuPrinterGroup->setVisible(m_slicerComboBox->currentData().toString() == "Bambu");
 }
 
 void SettingsWidget::onSelectBambuPrinterClicked()
 {
     const QString path = QFileDialog::getOpenFileName(
-        this, "Select Bambu Studio Project", QString(), "3MF Files (*.3mf)");
+        this, tr("Select Bambu Studio Project"), QString(), tr("3MF Files (*.3mf)"));
     if (path.isEmpty()) {
         return;
     }
 
     QString error;
     if (!BambuProjectSettings::importFrom3mf(path.toStdString(), error)) {
-        QMessageBox::warning(this, "Bambu Studio Printer", error);
+        QMessageBox::warning(this, tr("Bambu Studio Printer"), error);
         return;
     }
     updateBambuPrinterGroup();
@@ -278,7 +343,7 @@ void SettingsWidget::onSelectBambuPrinterClicked()
 void SettingsWidget::onResetBambuPrinterClicked()
 {
     if (!BambuProjectSettings::resetToDefault()) {
-        QMessageBox::warning(this, "Bambu Studio Printer", "Failed to reset the printer settings.");
+        QMessageBox::warning(this, tr("Bambu Studio Printer"), tr("Failed to reset the printer settings."));
         return;
     }
     updateBambuPrinterGroup();
@@ -294,7 +359,7 @@ QWidget* SettingsWidget::createMaterialSelectionGroup()
     wrapperLayout->setSpacing(5);
 
     // Title
-    QLabel* title = new QLabel("Material", wrapper);
+    QLabel* title = new QLabel(tr("Material"), wrapper);
     title->setStyleSheet(getTitleLabelStyle());
     wrapperLayout->addWidget(title);
 
@@ -308,13 +373,14 @@ QWidget* SettingsWidget::createMaterialSelectionGroup()
     // Material selection row
     QHBoxLayout* materialRow = new QHBoxLayout();
 
-    QLabel* materialLabel = new QLabel("Material Type", container);
+    QLabel* materialLabel = new QLabel(tr("Material Type"), container);
     materialLabel->setStyleSheet(getInputLabelStyle());
 
     m_materialComboBox = new QComboBox(container);
-    m_materialComboBox->addItems({"PLA", "ABS"});
+    m_materialComboBox->addItem("PLA", "PLA");
+    m_materialComboBox->addItem("ABS", "ABS");
     m_materialComboBox->setStyleSheet(getComboBoxStyle());
-    m_materialComboBox->setFixedWidth(100);
+    m_materialComboBox->setFixedWidth(140);
 
     materialRow->addWidget(materialLabel);
     materialRow->addStretch();
@@ -336,7 +402,7 @@ QWidget* SettingsWidget::createDensitySliderGroup()
     wrapperLayout->setSpacing(5);
 
     // Title
-    QLabel* title = new QLabel("Infill", wrapper);
+    QLabel* title = new QLabel(tr("Infill"), wrapper);
     title->setStyleSheet(getTitleLabelStyle());
     wrapperLayout->addWidget(title);
 
@@ -353,22 +419,24 @@ QWidget* SettingsWidget::createDensitySliderGroup()
 
     // Min Density row
     m_minDensityEdit = createDensityInput();
-    containerLayout->addLayout(createDensityRow("Minimum Density", m_minDensityEdit));
+    containerLayout->addLayout(createDensityRow(tr("Minimum Density"), m_minDensityEdit));
 
     // Max Density row
     m_maxDensityEdit = createDensityInput();
-    containerLayout->addLayout(createDensityRow("Maximum Density", m_maxDensityEdit));
+    containerLayout->addLayout(createDensityRow(tr("Maximum Density"), m_maxDensityEdit));
 
     // Infill Pattern row
     QHBoxLayout* patternRow = new QHBoxLayout();
 
-    QLabel* patternLabel = new QLabel("Infill Pattern", container);
+    QLabel* patternLabel = new QLabel(tr("Infill Pattern"), container);
     patternLabel->setStyleSheet(getInputLabelStyle());
 
     m_infillPatternComboBox = new QComboBox(container);
-    m_infillPatternComboBox->addItems({"gyroid", "grid", "cubic"});
+    m_infillPatternComboBox->addItem(tr("Gyroid"), "gyroid");
+    m_infillPatternComboBox->addItem(tr("Grid"), "grid");
+    m_infillPatternComboBox->addItem(tr("Cubic"), "cubic");
     m_infillPatternComboBox->setStyleSheet(getComboBoxStyle());
-    m_infillPatternComboBox->setFixedWidth(100);
+    m_infillPatternComboBox->setFixedWidth(140);
 
     patternRow->addWidget(patternLabel);
     patternRow->addStretch();
@@ -386,7 +454,7 @@ QWidget* SettingsWidget::createDensitySliderGroup()
     m_regionCountEdit->setAlignment(Qt::AlignLeft);
 
     QHBoxLayout* regionCountRow = new QHBoxLayout();
-    QLabel* regionCountLabel = new QLabel("Region Count", container);
+    QLabel* regionCountLabel = new QLabel(tr("Region Count"), container);
     regionCountLabel->setStyleSheet(getInputLabelStyle());
     regionCountRow->addWidget(regionCountLabel);
     regionCountRow->addStretch();
@@ -437,19 +505,21 @@ QHBoxLayout* SettingsWidget::createDensityRow(const QString& labelText, QLineEdi
 
 void SettingsWidget::connectSignals()
 {
+    connect(m_languageComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &SettingsWidget::onLanguageChanged);
     connect(m_minDensityEdit, &QLineEdit::editingFinished,
             this, &SettingsWidget::onMinDensityEditingFinished);
     connect(m_maxDensityEdit, &QLineEdit::editingFinished,
             this, &SettingsWidget::onMaxDensityEditingFinished);
-    connect(m_slicerComboBox, &QComboBox::currentTextChanged,
+    connect(m_slicerComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SettingsWidget::onSlicerTypeChanged);
     connect(m_selectBambuPrinterButton, &QPushButton::clicked,
             this, &SettingsWidget::onSelectBambuPrinterClicked);
     connect(m_resetBambuPrinterButton, &QPushButton::clicked,
             this, &SettingsWidget::onResetBambuPrinterClicked);
-    connect(m_materialComboBox, &QComboBox::currentTextChanged,
+    connect(m_materialComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SettingsWidget::onMaterialTypeChanged);
-    connect(m_infillPatternComboBox, &QComboBox::currentTextChanged,
+    connect(m_infillPatternComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SettingsWidget::onInfillPatternChanged);
     connect(m_safetyFactorEdit, &QLineEdit::editingFinished,
             this, &SettingsWidget::onSafetyFactorEditingFinished);
@@ -462,27 +532,42 @@ void SettingsWidget::connectSignals()
 void SettingsWidget::loadSettings()
 {
     SettingsManager& settings = SettingsManager::instance();
+
+    QString currentLang = QString::fromStdString(settings.language());
+    int langIndex = m_languageComboBox->findData(currentLang);
+    if (langIndex != -1) {
+        m_languageComboBox->blockSignals(true);
+        m_languageComboBox->setCurrentIndex(langIndex);
+        m_languageComboBox->blockSignals(false);
+    }
+
     m_minDensityEdit->setText(QString::number(settings.minDensity()));
     m_maxDensityEdit->setText(QString::number(settings.maxDensity()));
 
     QString currentSlicer = QString::fromStdString(settings.slicerType());
-    int slicerIndex = m_slicerComboBox->findText(currentSlicer);
+    int slicerIndex = m_slicerComboBox->findData(currentSlicer);
     if (slicerIndex != -1) {
+        m_slicerComboBox->blockSignals(true);
         m_slicerComboBox->setCurrentIndex(slicerIndex);
+        m_slicerComboBox->blockSignals(false);
     }
 
     updateBambuPrinterGroup();
 
     QString currentMaterial = QString::fromStdString(settings.materialType());
-    int materialIndex = m_materialComboBox->findText(currentMaterial);
+    int materialIndex = m_materialComboBox->findData(currentMaterial);
     if (materialIndex != -1) {
+        m_materialComboBox->blockSignals(true);
         m_materialComboBox->setCurrentIndex(materialIndex);
+        m_materialComboBox->blockSignals(false);
     }
 
     QString currentPattern = QString::fromStdString(settings.infillPattern());
-    int patternIndex = m_infillPatternComboBox->findText(currentPattern);
+    int patternIndex = m_infillPatternComboBox->findData(currentPattern);
     if (patternIndex != -1) {
+        m_infillPatternComboBox->blockSignals(true);
         m_infillPatternComboBox->setCurrentIndex(patternIndex);
+        m_infillPatternComboBox->blockSignals(false);
     }
 
     m_safetyFactorEdit->setText(QString::number(settings.safetyFactor()));
@@ -490,6 +575,32 @@ void SettingsWidget::loadSettings()
     m_regionCountEdit->setText(QString::number(settings.regionCount()));
 
     m_initialLoadComplete = true;
+}
+
+void SettingsWidget::onLanguageChanged(int index)
+{
+    if (!m_initialLoadComplete || index < 0) return;
+
+    const QString lang = m_languageComboBox->itemData(index).toString();
+    SettingsManager& settings = SettingsManager::instance();
+    if (QString::fromStdString(settings.language()) == lang) {
+        return;
+    }
+
+    settings.setLanguage(lang.toStdString());
+    settings.save();
+
+    const QMessageBox::StandardButton reply = QMessageBox::question(
+        this,
+        tr("Language Changed"),
+        tr("Language preference has been saved.\nRestart Strecs3D now to apply the new language?"),
+        QMessageBox::Yes | QMessageBox::No,
+        QMessageBox::Yes);
+
+    if (reply == QMessageBox::Yes) {
+        QProcess::startDetached(QCoreApplication::applicationFilePath(), QCoreApplication::arguments());
+        QCoreApplication::quit();
+    }
 }
 
 void SettingsWidget::onMinDensityEditingFinished()
@@ -520,36 +631,42 @@ void SettingsWidget::onMaxDensityEditingFinished()
     }
 }
 
-void SettingsWidget::onSlicerTypeChanged(const QString& text)
+void SettingsWidget::onSlicerTypeChanged(int index)
 {
+    if (index < 0) return;
+    const QString key = m_slicerComboBox->itemData(index).toString();
     updateBambuPrinterGroup();
 
     SettingsManager& settings = SettingsManager::instance();
-    if (QString::fromStdString(settings.slicerType()) != text) {
-        settings.setSlicerType(text.toStdString());
+    if (QString::fromStdString(settings.slicerType()) != key) {
+        settings.setSlicerType(key.toStdString());
         settings.save();
         if (m_initialLoadComplete) {
             emit settingsChanged();
-            emit slicerTypeChanged(text);
+            emit slicerTypeChanged(key);
         }
     }
 }
 
-void SettingsWidget::onMaterialTypeChanged(const QString& text)
+void SettingsWidget::onMaterialTypeChanged(int index)
 {
+    if (index < 0) return;
+    const QString key = m_materialComboBox->itemData(index).toString();
     SettingsManager& settings = SettingsManager::instance();
-    if (QString::fromStdString(settings.materialType()) != text) {
-        settings.setMaterialType(text.toStdString());
+    if (QString::fromStdString(settings.materialType()) != key) {
+        settings.setMaterialType(key.toStdString());
         settings.save();
         if (m_initialLoadComplete) emit settingsChanged();
     }
 }
 
-void SettingsWidget::onInfillPatternChanged(const QString& text)
+void SettingsWidget::onInfillPatternChanged(int index)
 {
+    if (index < 0) return;
+    const QString key = m_infillPatternComboBox->itemData(index).toString();
     SettingsManager& settings = SettingsManager::instance();
-    if (QString::fromStdString(settings.infillPattern()) != text) {
-        settings.setInfillPattern(text.toStdString());
+    if (QString::fromStdString(settings.infillPattern()) != key) {
+        settings.setInfillPattern(key.toStdString());
         settings.save();
         if (m_initialLoadComplete) emit settingsChanged();
     }
@@ -565,7 +682,7 @@ QWidget* SettingsWidget::createSafetyGroup()
     wrapperLayout->setSpacing(5);
 
     // Title
-    QLabel* title = new QLabel("Safety", wrapper);
+    QLabel* title = new QLabel(tr("Safety"), wrapper);
     title->setStyleSheet(getTitleLabelStyle());
     wrapperLayout->addWidget(title);
 
@@ -586,7 +703,7 @@ QWidget* SettingsWidget::createSafetyGroup()
     m_safetyFactorEdit->setFixedWidth(100);
     m_safetyFactorEdit->setAlignment(Qt::AlignLeft);
 
-    containerLayout->addLayout(createDensityRow("Safety Factor", m_safetyFactorEdit));
+    containerLayout->addLayout(createDensityRow(tr("Safety Factor"), m_safetyFactorEdit));
 
     // Z Stress Factor input
     m_zStressFactorValidator = new QDoubleValidator(1.0, 10.0, 1, this);
@@ -597,7 +714,7 @@ QWidget* SettingsWidget::createSafetyGroup()
     m_zStressFactorEdit->setFixedWidth(100);
     m_zStressFactorEdit->setAlignment(Qt::AlignLeft);
 
-    containerLayout->addLayout(createDensityRow("Delamination Risk Multiplier", m_zStressFactorEdit));
+    containerLayout->addLayout(createDensityRow(tr("Delamination Risk Multiplier"), m_zStressFactorEdit));
 
     wrapperLayout->addWidget(container);
 

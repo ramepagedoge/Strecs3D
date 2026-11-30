@@ -1,5 +1,6 @@
 #include "ExportManager.h"
 #include "../../utils/tempPathUtility.h"
+#include <QCoreApplication>
 
 const QString ExportManager::FILE_FILTER = "3MF Files (*.3mf)";
 
@@ -11,16 +12,16 @@ bool ExportManager::export3mfFile(const std::string& stlFile, QWidget* parent) {
     QString sourcePath = TempPathUtility::getTempFilePath("result/result.3mf");
     if (!check3mfFileExists(sourcePath)) {
         if (parent) {
-            QMessageBox::warning(parent, "Error", "No 3MF file found in result directory.");
+            QMessageBox::warning(parent, QCoreApplication::translate("ExportManager", "Error"), QCoreApplication::translate("ExportManager", "No 3MF file found in result directory."));
         }
         return false;
     }
     
     QString defaultName = generateDefaultFileName(stlFile);
     QString savePath = QFileDialog::getSaveFileName(parent,
-        "Save 3MF File",
+        QCoreApplication::translate("ExportManager", "Save 3MF File"),
         QDir::homePath() + "/" + defaultName,
-        FILE_FILTER);
+        QCoreApplication::translate("ExportManager", "3MF Files (*.3mf)"));
         
     if (savePath.isEmpty()) {
         return false;
@@ -34,7 +35,7 @@ bool ExportManager::export3mfFile(const std::string& stlFile, QWidget* parent) {
     if (QFile::exists(savePath)) {
         if (!QFile::remove(savePath)) {
             if (parent) {
-                QMessageBox::critical(parent, "Error", "Failed to overwrite existing file.");
+                QMessageBox::critical(parent, QCoreApplication::translate("ExportManager", "Error"), QCoreApplication::translate("ExportManager", "Failed to overwrite existing file."));
             }
             return false;
         }
@@ -42,12 +43,12 @@ bool ExportManager::export3mfFile(const std::string& stlFile, QWidget* parent) {
     
     if (QFile::copy(sourcePath, savePath)) {
         if (parent) {
-            QMessageBox::information(parent, "Success", "3MF file exported successfully.");
+            QMessageBox::information(parent, QCoreApplication::translate("ExportManager", "Success"), QCoreApplication::translate("ExportManager", "3MF file exported successfully."));
         }
         return true;
     } else {
         if (parent) {
-            QMessageBox::critical(parent, "Error", "Failed to export 3MF file.");
+            QMessageBox::critical(parent, QCoreApplication::translate("ExportManager", "Error"), QCoreApplication::translate("ExportManager", "Failed to export 3MF file."));
         }
         return false;
     }

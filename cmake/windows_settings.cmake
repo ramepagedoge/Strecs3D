@@ -12,9 +12,11 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 endif()
 
 if(MSVC)
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4")
-  set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /MTd")
-  set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /MT")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4 /utf-8")
+  if(VCPKG_TARGET_TRIPLET MATCHES "-static$")
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /MTd")
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /MT")
+  endif()
 endif()
 
 # MinGW環境でのQt6設定
@@ -102,6 +104,14 @@ function(apply_windows_settings TARGET_NAME)
 
   # Add Windows specific source files
   target_sources(${TARGET_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/UI/platform/windows/WindowUtils.cpp")
+
+  if(MSVC)
+    set_target_properties(${TARGET_NAME} PROPERTIES QT_SKIP_WARNINGS_ARE_ERRORS TRUE)
+    if(TARGET lib3mf::lib3mf)
+      set_target_properties(lib3mf::lib3mf PROPERTIES INTERFACE_COMPILE_OPTIONS "")
+    endif()
+    target_compile_options(${TARGET_NAME} PRIVATE /WX-)
+  endif()
 endfunction()
 
 # Qtプラグインパスの設定

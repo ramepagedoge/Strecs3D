@@ -55,6 +55,7 @@ public:
     static constexpr const char* DEFAULT_SLICER_TYPE = "Bambu";
     static constexpr const char* DEFAULT_MATERIAL_TYPE = "PLA";
     static constexpr const char* DEFAULT_INFILL_PATTERN = "gyroid";
+    static constexpr const char* DEFAULT_LANGUAGE = "zh_TW";
 
     std::string slicerType() const { return m_slicerType; }
     void setSlicerType(const std::string& type) { m_slicerType = type; }
@@ -65,7 +66,11 @@ public:
     std::string infillPattern() const { return m_infillPattern; }
     void setInfillPattern(const std::string& pattern) { m_infillPattern = pattern; }
 
+    std::string language() const { return m_language; }
+    void setLanguage(const std::string& lang) { m_language = lang; }
+
 private:
     std::string m_materialType = "PLA";
     std::string m_infillPattern = "gyroid";
+    std::string m_language = DEFAULT_LANGUAGE;
 };

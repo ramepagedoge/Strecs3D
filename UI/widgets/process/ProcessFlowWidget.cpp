@@ -284,13 +284,13 @@ void ProcessFlowWidget::setupUI()
     // Create Steps
     // We pass isFirst/isLast flags.
     // 1. Import
-    m_cards.push_back(new ProcessCard(1, "1.Import STEP File", true, false, this));
+    m_cards.push_back(new ProcessCard(1, tr("1.Import STEP File"), true, false, this));
     // 2. Boundary
-    m_cards.push_back(new ProcessCard(2, "2.Set Boundary Conditions", false, false, this));
+    m_cards.push_back(new ProcessCard(2, tr("2.Set Boundary Conditions"), false, false, this));
     // 3. Simulate
-    m_cards.push_back(new ProcessCard(3, "3.Simulate", false, false, this));
+    m_cards.push_back(new ProcessCard(3, tr("3.Simulate"), false, false, this));
     // 4. Infill
-    m_cards.push_back(new ProcessCard(4, "4.Build Infill Map", false, true, this));
+    m_cards.push_back(new ProcessCard(4, tr("4.Build Infill Map"), false, true, this));
 
     // Connect each card's clicked signal
     for (size_t i = 0; i < m_cards.size(); ++i) {

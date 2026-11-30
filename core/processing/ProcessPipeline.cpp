@@ -8,6 +8,7 @@
 #include "../../utils/fileUtility.h"
 #include "../../utils/tempPathUtility.h"
 #include <QMessageBox>
+#include <QCoreApplication>
 #include <iostream>
 #include <stdexcept>
 #include <memory>
@@ -27,13 +28,13 @@ bool ProcessPipeline::initializeVtkProcessor(const std::string& vtkFile, const s
     vtkProcessor->clearPreviousData();
     if (vtkFile.empty()) {
         if (parent) {
-            QMessageBox::warning(parent, "Warning", "No VTK file selected");
+            QMessageBox::warning(parent, QCoreApplication::translate("ProcessPipeline", "Warning"), QCoreApplication::translate("ProcessPipeline", "No VTK file selected"));
         }
         return false;
     }
     if (stlFile.empty()) {
         if (parent) {
-            QMessageBox::warning(parent, "Warning", "No STL file selected");
+            QMessageBox::warning(parent, QCoreApplication::translate("ProcessPipeline", "Warning"), QCoreApplication::translate("ProcessPipeline", "No STL file selected"));
         }
         return false;
     }
@@ -42,7 +43,7 @@ bool ProcessPipeline::initializeVtkProcessor(const std::string& vtkFile, const s
     vtkProcessor->setVtuFileName(vtkFile);
     if (!vtkProcessor->LoadAndPrepareData()) {
         if (parent) {
-            QMessageBox::critical(parent, "Error", "Failed to load VTK file: " + QString::fromStdString(vtkFile));
+            QMessageBox::critical(parent, QCoreApplication::translate("ProcessPipeline", "Error"), QCoreApplication::translate("ProcessPipeline", "Failed to load VTK file: %1").arg(QString::fromStdString(vtkFile)));
         }
         return false;
     }
@@ -203,8 +204,8 @@ void ProcessPipeline::handle3mfError(const std::exception& e, QWidget* parent) {
     std::cerr << "3MF Processing Error: " << e.what() << std::endl;
     if (parent) {
         QMessageBox::critical(parent, 
-                             "3MF Processing Error", 
-                             QString::fromStdString("Failed to process 3MF file:\n" + std::string(e.what())));
+                             QCoreApplication::translate("ProcessPipeline", "3MF Processing Error"), 
+                             QCoreApplication::translate("ProcessPipeline", "Failed to process 3MF file:\n%1").arg(QString::fromStdString(e.what())));
     }
 }
 

@@ -29,6 +29,8 @@ else()
   message(FATAL_ERROR "Qt6 not found. Please install Qt6 development libraries.")
 endif()
 
+find_package(Qt6 QUIET COMPONENTS LinguistTools)
+
 # vcpkgからlibzipを検索
 find_package(libzip REQUIRED)
 if(libzip_FOUND)
@@ -204,6 +206,35 @@ add_executable(Strecs3D
   FEM/simulation_config.cpp
   resources/resources.qrc
 )
+
+# 繁體中文翻譯檔編譯與內嵌
+set(STRECS3D_TS_FILE "${CMAKE_CURRENT_SOURCE_DIR}/translations/strecs3d_zh_TW.ts")
+set(STRECS3D_PRECOMPILED_QM "${CMAKE_CURRENT_SOURCE_DIR}/translations/strecs3d_zh_TW.qm")
+set(STRECS3D_QM_FILE "${CMAKE_CURRENT_BINARY_DIR}/strecs3d_zh_TW.qm")
+if(TARGET Qt6::lrelease)
+  add_custom_command(
+    OUTPUT "${STRECS3D_QM_FILE}"
+    COMMAND Qt6::lrelease "${STRECS3D_TS_FILE}" -qm "${STRECS3D_QM_FILE}"
+    DEPENDS "${STRECS3D_TS_FILE}"
+    COMMENT "Compiling Traditional Chinese translation (strecs3d_zh_TW.qm)"
+    VERBATIM
+  )
+  set_source_files_properties("${STRECS3D_QM_FILE}" PROPERTIES GENERATED TRUE)
+  qt_add_resources(Strecs3D "translations"
+    PREFIX "/translations"
+    BASE "${CMAKE_CURRENT_BINARY_DIR}"
+    FILES "${STRECS3D_QM_FILE}"
+  )
+else()
+  if(NOT EXISTS "${STRECS3D_PRECOMPILED_QM}")
+    message(FATAL_ERROR "Qt6::lrelease not found and precompiled ${STRECS3D_PRECOMPILED_QM} is missing.")
+  endif()
+  qt_add_resources(Strecs3D "translations"
+    PREFIX "/translations"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/translations"
+    FILES "${STRECS3D_PRECOMPILED_QM}"
+  )
+endif()
 
 # OS別の設定を適用
 if(WIN32)

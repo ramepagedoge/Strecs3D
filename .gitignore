@@ -35,6 +35,8 @@
 
 .vscode/
 build/
+dist/
+installer/Output/
 test_files/
 .temp/
 result/

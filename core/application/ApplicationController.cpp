@@ -20,6 +20,43 @@
 #include <QDateTime>
 #include <QFileInfo>
 #include <QDir>
+#include <QRegularExpression>
+
+namespace {
+QString translateFemProgress(const QString& msg)
+{
+    static const QRegularExpression reMesh(R"(^Creating mesh elements\.\.\. \((\d+/\d+)\)$)");
+    if (auto m = reMesh.match(msg); m.hasMatch()) {
+        return ApplicationController::tr("Creating mesh elements... (%1)").arg(m.captured(1));
+    }
+    static const QRegularExpression reCcx(R"(^CalculiX: Running FEM analysis\.\.\. \((\d+/\d+)\)$)");
+    if (auto m = reCcx.match(msg); m.hasMatch()) {
+        return ApplicationController::tr("CalculiX: Running FEM analysis... (%1)").arg(m.captured(1));
+    }
+
+    if (msg == "Loading configuration...") return ApplicationController::tr("Loading configuration...");
+    if (msg == "Loading STEP file...") return ApplicationController::tr("Loading STEP file...");
+    if (msg == "Generating mesh...") return ApplicationController::tr("Generating mesh...");
+    if (msg == "Processing geometry...") return ApplicationController::tr("Processing geometry...");
+    if (msg == "Creating mesh elements...") return ApplicationController::tr("Creating mesh elements...");
+    if (msg == "Writing boundary conditions...") return ApplicationController::tr("Writing boundary conditions...");
+    if (msg == "Finalizing INP file...") return ApplicationController::tr("Finalizing INP file...");
+    if (msg == "Finalizing mesh conversion...") return ApplicationController::tr("Finalizing mesh conversion...");
+    if (msg == "STEP to INP conversion completed") return ApplicationController::tr("STEP to INP conversion completed");
+    if (msg == "Preparing CalculiX environment...") return ApplicationController::tr("Preparing CalculiX environment...");
+    if (msg == "Configuring solver settings...") return ApplicationController::tr("Configuring solver settings...");
+    if (msg == "Initializing CalculiX...") return ApplicationController::tr("Initializing CalculiX...");
+    if (msg == "CalculiX: Processing results...") return ApplicationController::tr("CalculiX: Processing results...");
+    if (msg == "Verifying analysis results...") return ApplicationController::tr("Verifying analysis results...");
+    if (msg == "CalculiX analysis completed") return ApplicationController::tr("CalculiX analysis completed");
+    if (msg == "Reading FRD result file...") return ApplicationController::tr("Reading FRD result file...");
+    if (msg == "Converting to VTU format...") return ApplicationController::tr("Converting to VTU format...");
+    if (msg == "Writing VTU file...") return ApplicationController::tr("Writing VTU file...");
+    if (msg == "FRD to VTU conversion completed") return ApplicationController::tr("FRD to VTU conversion completed");
+    if (msg == "Analysis completed successfully") return ApplicationController::tr("Analysis completed successfully");
+    return msg;
+}
+}
 
 ApplicationController::ApplicationController(QObject* parent)
     : QObject(parent)
@@ -156,11 +193,11 @@ bool ApplicationController::validateFiles(IUserInterface* ui)
     if (!uiState) return false;
 
     if (uiState->getSimulationResultFilePath().isEmpty()) {
-        ui->showWarningMessage("Warning", "No VTK file selected");
+        ui->showWarningMessage(tr("Warning"), tr("No VTK file selected"));
         return false;
     }
     if (convertedStlPath_.isEmpty()) {
-        ui->showWarningMessage("Warning", "No STL file available (STEP file not loaded or conversion failed)");
+        ui->showWarningMessage(tr("Warning"), tr("No STL file available (STEP file not loaded or conversion failed)"));
         return false;
     }
     return true;
@@ -178,7 +215,7 @@ bool ApplicationController::initializeVtkProcessor(IUserInterface* ui)
     std::string stlFile = convertedStlPath_.toStdString();
 
     if (!fileProcessor->initializeVtkProcessor(vtkFile, stlFile, thresholds, nullptr)) {
-        ui->showCriticalMessage("Error", "Failed to initialize VTK processor");
+        ui->showCriticalMessage(tr("Error"), tr("Failed to initialize VTK processor"));
         return false;
     }
     return true;
@@ -190,7 +227,7 @@ bool ApplicationController::processMeshDivision(IUserInterface* ui)
 
     auto dividedMeshes = fileProcessor->processMeshDivision();
     if (dividedMeshes.empty()) {
-        ui->showCriticalMessage("Error", "No meshes generated during division");
+        ui->showCriticalMessage(tr("Error"), tr("No meshes generated during division"));
         return false;
     }
 
@@ -219,7 +256,7 @@ bool ApplicationController::process3mfGeneration(IUserInterface* ui)
     double maxStress = fileProcessor->getMaxStress();
 
     if (!fileProcessor->process3mfFile(currentMode, mappings, maxStress, nullptr)) {
-        ui->showCriticalMessage("Error", "Failed to process 3MF file");
+        ui->showCriticalMessage(tr("Error"), tr("Failed to process 3MF file"));
         return false;
     }
     return true;
@@ -255,14 +292,14 @@ void ApplicationController::loadAndDisplayTempStlFiles(IUserInterface* ui)
 void ApplicationController::showSuccessMessage(IUserInterface* ui)
 {
     if (!ui) return;
-    ui->showInfoMessage("Success", "Files processed successfully");
+    ui->showInfoMessage(tr("Success"), tr("Files processed successfully"));
 }
 
 void ApplicationController::handleProcessingError(const std::exception& e, IUserInterface* ui)
 {
     if (!ui) return;
     std::cerr << "Error processing files: " << e.what() << std::endl;
-    ui->showCriticalMessage("Error", QString("Failed to process files: ") + e.what());
+    ui->showCriticalMessage(tr("Error"), tr("Failed to process files: %1").arg(QString::fromStdString(e.what())));
 }
 
 bool ApplicationController::export3mfFile(IUserInterface* ui)
@@ -382,7 +419,7 @@ bool ApplicationController::exportSimulationCondition(IUserInterface* ui, UIStat
     QString stepFilePath = uiState->getStepFilePath();
     if (stepFilePath.isEmpty()) {
         std::cerr << "Error: STEP file is not loaded" << std::endl;
-        ui->showWarningMessage("警告", "STEPファイルが読み込まれていません");
+        ui->showWarningMessage(tr("Warning"), tr("STEP file is not loaded"));
         return false;
     }
 
@@ -392,7 +429,7 @@ bool ApplicationController::exportSimulationCondition(IUserInterface* ui, UIStat
 
     if (!success) {
         std::cerr << "Error: Failed to export simulation condition" << std::endl;
-        ui->showCriticalMessage("エラー", "シミュレーション条件の出力に失敗しました");
+        ui->showCriticalMessage(tr("Error"), tr("Failed to export simulation condition"));
     }
 
     return success;
@@ -407,19 +444,19 @@ QString ApplicationController::runSimulation(IUserInterface* ui, const QString& 
     // 設定ファイルのパスを確認
     if (configFilePath.isEmpty()) {
         std::cerr << "Error: Configuration file path is empty" << std::endl;
-        ui->showWarningMessage("警告", "設定ファイルのパスが指定されていません");
+        ui->showWarningMessage(tr("Warning"), tr("Configuration file path is empty"));
         return QString();
     }
 
     try {
         // シミュレーション開始
         ui->setSimulationRunning(true);
-        ui->setSimulationProgress(0, "Starting simulation...");
+        ui->setSimulationProgress(0, tr("Starting simulation..."));
 
         // 進捗コールバック作成
         SimpleFEMProgressCallback progressCallback(
             [ui](int progress, const std::string& message) {
-                ui->setSimulationProgress(progress, QString::fromStdString(message));
+                ui->setSimulationProgress(progress, translateFemProgress(QString::fromStdString(message)));
                 QApplication::processEvents();  // UI応答性維持
             },
             [ui](const std::string& message) {
@@ -436,18 +473,18 @@ QString ApplicationController::runSimulation(IUserInterface* ui, const QString& 
         ui->setSimulationRunning(false);
 
         if (!vtuFilePath.empty()) {
-            ui->showInfoMessage("Success", "FEM simulation completed successfully");
+            ui->showInfoMessage(tr("Success"), tr("FEM simulation completed successfully"));
             return QString::fromStdString(vtuFilePath);
         } else {
             std::cerr << "Error: FEM simulation failed - VTU file not generated" << std::endl;
-            ui->showCriticalMessage("Error", "FEM simulation failed");
+            ui->showCriticalMessage(tr("Error"), tr("FEM simulation failed"));
             return QString();
         }
     } catch (const std::exception& e) {
         // エラー時もUI状態をリセット
         ui->setSimulationRunning(false);
         std::cerr << "Error running FEM simulation: " << e.what() << std::endl;
-        ui->showCriticalMessage("Error", QString("An error occurred during FEM simulation: ") + e.what());
+        ui->showCriticalMessage(tr("Error"), tr("An error occurred during FEM simulation: %1").arg(QString::fromStdString(e.what())));
         return QString();
     }
 }
@@ -463,7 +500,7 @@ bool ApplicationController::runFEMPipeline(IUserInterface* ui, UIState* uiState,
 
     if (!exportSuccess) {
         // エクスポートが失敗した場合、FEM解析は実行しない
-        ui->showCriticalMessage("エラー", "FEM設定ファイルのエクスポートに失敗したため、解析を実行できません");
+        ui->showCriticalMessage(tr("Error"), tr("Failed to export FEM configuration file. Analysis cannot run."));
         return false;
     }
 
@@ -551,7 +588,7 @@ bool ApplicationController::applyTransformToStep(const gp_Trsf& transform, IUser
                                            newPath.toStdString(), 
                                            transform)) {
         std::cerr << "Error: Failed to transform STEP file." << std::endl;
-        ui->showCriticalMessage("Error", "Failed to transform STEP file.");
+        ui->showCriticalMessage(tr("Error"), tr("Failed to transform STEP file."));
         return false;
     }
 

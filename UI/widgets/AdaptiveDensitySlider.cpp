@@ -666,7 +666,7 @@ void AdaptiveDensitySlider::drawAxisLabels(QPainter& painter, const SliderBounds
     painter.translate(leftLabelX, centerY);
     painter.rotate(-90);
     QRect leftTextRect(-labelHeight / 2, -40, labelHeight, 80);
-    painter.drawText(leftTextRect, Qt::AlignCenter, "Stress[Pa]");
+    painter.drawText(leftTextRect, Qt::AlignCenter, tr("Stress[Pa]"));
     painter.restore();
 
     painter.save();
@@ -674,7 +674,7 @@ void AdaptiveDensitySlider::drawAxisLabels(QPainter& painter, const SliderBounds
     painter.translate(rightLabelX, centerY);
     painter.rotate(-90);
     QRect rightTextRect(-labelHeight / 2, -40, labelHeight, 80);
-    painter.drawText(rightTextRect, Qt::AlignCenter, "Infill Density [%]");
+    painter.drawText(rightTextRect, Qt::AlignCenter, tr("Infill Density [%]"));
     painter.restore();
 }
 

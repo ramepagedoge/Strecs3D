@@ -4,6 +4,7 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QStringList>
+#include <QCoreApplication>
 #include <nlohmann/json.hpp>
 #include <zip.h>
 #include <algorithm>
@@ -110,11 +111,11 @@ std::optional<BambuProjectSettings> BambuProjectSettings::loadCurrent() {
 bool BambuProjectSettings::importFrom3mf(const std::string& path, QString& error) {
     QByteArray data;
     if (!readSettingsEntry(path, data)) {
-        error = "This file has no printer settings. Select a 3MF project saved from Bambu Studio.";
+        error = QCoreApplication::translate("BambuProjectSettings", "This file has no printer settings. Select a 3MF project saved from Bambu Studio.");
         return false;
     }
     if (!parse(data)) {
-        error = "The printer settings in this file could not be read.";
+        error = QCoreApplication::translate("BambuProjectSettings", "The printer settings in this file could not be read.");
         return false;
     }
 
@@ -123,7 +124,7 @@ bool BambuProjectSettings::importFrom3mf(const std::string& path, QString& error
     QFile file(settingsPath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)
         || file.write(data) != data.size()) {
-        error = "Failed to save the printer settings.";
+        error = QCoreApplication::translate("BambuProjectSettings", "Failed to save the printer settings.");
         return false;
     }
     return true;

@@ -1,20 +1,19 @@
-string(REPLACE "." "_" UNDERSCORES_VERSION "${VERSION}")
-
-message(WARNING "========================================")
-message(WARNING "  【確認用】 私のカスタムGmshポートを使用中！  ")
-message(WARNING "========================================")
-
-vcpkg_from_gitlab(
-    GITLAB_URL https://gitlab.onelab.info
-    OUT_SOURCE_PATH SOURCE_PATH
-    REPO gmsh/gmsh
-    REF "${PORT}_${UNDERSCORES_VERSION}"
-    SHA512 45992b474b9e25aa681474740699dc5601abb1cdcbd4e6d3a0eca14a49cac576e085b3d2ffd11d39eab64aa2452c6a411975afabba668305650ec34b4b0040ff
-    HEAD_REF master
+vcpkg_download_distfile(ARCHIVE
+    URLS "https://gmsh.info/src/gmsh-${VERSION}-source.tgz"
+    FILENAME "gmsh-${VERSION}-source.tgz"
+    SHA512 dc3ba00c2788d95f30d0cedac490b72cdf6805ef67d81f8636e4ff45510640991cc85e950b3953335f1ba73f9458b980949469844f65d6d5fb09b51936ddef12
+)
+vcpkg_extract_source_archive(
+    SOURCE_PATH
+    ARCHIVE "${ARCHIVE}"
     PATCHES
         installdirs.diff
         linking-and-naming.diff
+        opencascade.diff
 )
+vcpkg_replace_string("${SOURCE_PATH}/src/mesh/Field.cpp" "STARTUPINFO siStartInfo;" "STARTUPINFOA siStartInfo;")
+vcpkg_replace_string("${SOURCE_PATH}/src/mesh/Field.cpp" "sizeof(STARTUPINFO)" "sizeof(STARTUPINFOA)")
+vcpkg_replace_string("${SOURCE_PATH}/src/mesh/Field.cpp" "CreateProcess(nullptr, (char *)command," "CreateProcessA(nullptr, (char *)command,")
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" BUILD_LIB)
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "dynamic" BUILD_SHARED)
@@ -22,15 +21,11 @@ string(COMPARE EQUAL "${VCPKG_CRT_LINKAGE}" "static" STATIC_RUNTIME)
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
+        mpi         ENABLE_MPI
         occ         ENABLE_OCC
         occ         ENABLE_OCC_CAF
-        occ         ENABLE_OCC_TBB
-        mpi         ENABLE_MPI
         zipper      ENABLE_ZIPPER
-        petsc       ENABLE_PETSC
 )
-
-message(STATUS "Feature options: ${FEATURE_OPTIONS}")
 
 if(VCPKG_TARGET_IS_WINDOWS)
     set(PLATFORM_SPECIFIC_OPTIONS "-DCMAKE_CXX_FLAGS=/bigobj /EHsc -DWIN32")
@@ -43,55 +38,41 @@ vcpkg_cmake_configure(
     DISABLE_PARALLEL_CONFIGURE
     OPTIONS
         ${PLATFORM_SPECIFIC_OPTIONS}
-        # Force enable OCC when occ feature is specified
-        -DENABLE_OCC=ON
-        -DENABLE_OCC_CAF=ON
-        # Disable ENABLE_OCC_TBB: vcpkg's TBB uses tbb12.lib but gmsh looks for tbb.lib
-        # TBB is optional for OCC - it's only used for parallel processing optimization
+        ${FEATURE_OPTIONS}
         -DENABLE_OCC_TBB=OFF
-        # my-customize
-        -DENABLE_MESH=ON
-        -DENABLE_EIGEN=ON
-        -DENABLE_OPTHOM=ON
-        -DENABLE_SOLVER=ON
-        -DENABLE_BLAS_LAPACK=ON
-        -DENABLE_OPENMP=OFF
-        -DENABLE_MUMPS=OFF
-        -DENABLE_NETGEN=OFF
-        -DENABLE_MMG=OFF
-        -DENABLE_PETSC=OFF
-        -DENABLE_MPI=OFF
-        
-        
-        -DENABLE_ALGLIB=ON
-        # 
         -DENABLE_BUILD_LIB=${BUILD_LIB}
         -DENABLE_BUILD_SHARED=${BUILD_SHARED}
-        -DENABLE_OS_SPECIFIC_INSTALL=OFF
         -DENABLE_MSVC_STATIC_RUNTIME=${STATIC_RUNTIME}
+        -DENABLE_OS_SPECIFIC_INSTALL=OFF
+        -DGMSH_PACKAGER=vcpkg
         -DGMSH_RELEASE=ON
         -DENABLE_PACKAGE_STRIP=ON
         -DENABLE_SYSTEM_CONTRIB=ON
-        # Not implement
+        # Not implemented
         -DENABLE_GRAPHICS=OFF # Requires mesh, post, plugins and onelab
         -DENABLE_POST=OFF
         -DENABLE_PLUGINS=OFF
+        -DENABLE_MESH=ON
         -DENABLE_PARSER=OFF
-        -DENABLE_PROFILE=OFt
+        -DENABLE_PROFILE=OFF
         -DENABLE_PRIVATE_API=OFF
         -DENABLE_QUADMESHINGTOOLS=OFF
         -DENABLE_PRO=OFF
         -DENABLE_TOUCHBAR=OFF
         -DENABLE_VISUDEV=OFF
+        -DENABLE_BLAS_LAPACK=ON
         -DENABLE_CAIRO=OFF
         -DENABLE_CGNS=OFF
         -DENABLE_CGNS_CPEX0045=OFF
+        -DENABLE_EIGEN=ON
         -DENABLE_GMP=OFF
+        -DENABLE_OPENMP=OFF
         -DENABLE_POPPLER=OFF
         -DENABLE_WRAP_JAVA=OFF
         -DENABLE_WRAP_PYTHON=OFF
         # Requies dependencies which not included in vcpkg yet
         -DENABLE_3M=OFF
+        -DENABLE_ALGLIB=ON
         -DENABLE_ANN=OFF
         -DENABLE_BAMG=OFF
         -DENABLE_BLOSSOM=OFF
@@ -107,17 +88,23 @@ vcpkg_cmake_configure(
         -DENABLE_MATHEX=OFF
         -DENABLE_MED=OFF
         -DENABLE_METIS=OFF
+        -DENABLE_MMG=OFF
         -DENABLE_MPEG_ENCODE=OFF
+        -DENABLE_MUMPS=OFF
         -DENABLE_NUMPY=OFF
+        -DENABLE_NETGEN=OFF
         -DENABLE_PETSC4PY=OFF
         -DENABLE_ONELAB_METAMODEL=OFF
         -DENABLE_ONELAB=OFF
         -DENABLE_OPENACC=OFF
+        -DENABLE_OPTHOM=ON
         -DENABLE_OSMESA=OFF
         -DENABLE_P4EST=OFF
+        -DENABLE_PETSC=OFF
         -DENABLE_QUADTRI=OFF
         -DENABLE_REVOROPT=OFF
         -DENABLE_SLEPC=OFF
+        -DENABLE_SOLVER=ON
         -DENABLE_TCMALLOC=OFF
         -DENABLE_VOROPP=OFF
         -DENABLE_WINSLOWUNTANGLER=OFF
@@ -131,10 +118,9 @@ vcpkg_cmake_configure(
 )
 
 vcpkg_cmake_install()
+vcpkg_cmake_config_fixup()
 
 vcpkg_copy_tools(TOOL_NAMES gmsh AUTO_CLEAN)
-
-vcpkg_cmake_config_fixup()
 
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"

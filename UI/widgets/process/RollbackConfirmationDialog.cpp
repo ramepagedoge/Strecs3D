@@ -12,7 +12,7 @@ RollbackConfirmationDialog::RollbackConfirmationDialog(
     QWidget* parent
 ) : QDialog(parent), m_targetStep(targetStep), m_currentStep(currentStep)
 {
-    setWindowTitle("Confirm");
+    setWindowTitle(tr("Confirm"));
     setModal(false); // モーダルレスに設定
     // ダイアログを常に最前面に表示することで、マウスイベントが3Dビューに渡されるのを防ぐ
     setWindowFlags(Qt::Dialog | Qt::WindowStaysOnTopHint);
@@ -35,8 +35,8 @@ void RollbackConfirmationDialog::setupUI() {
 
     // Buttons
     QHBoxLayout* buttonLayout = new QHBoxLayout();
-    m_cancelButton = new QPushButton("Cancel", this);
-    m_okButton = new QPushButton("OK", this);
+    m_cancelButton = new QPushButton(tr("Cancel"), this);
+    m_okButton = new QPushButton(tr("OK"), this);
 
     buttonLayout->addStretch();
     buttonLayout->addWidget(m_cancelButton);
@@ -79,7 +79,7 @@ void RollbackConfirmationDialog::setupUI() {
 QString RollbackConfirmationDialog::generateWarningMessage(
     ProcessStep target, ProcessStep current
 ) {
-    QString message = "The following processes will be reset:<br><br>";
+    QString message = tr("The following processes will be reset:<br><br>");
 
     int targetIdx = static_cast<int>(target);
     int currentIdx = static_cast<int>(current);
@@ -88,23 +88,23 @@ QString RollbackConfirmationDialog::generateWarningMessage(
     QStringList resetSteps;
 
     if (targetIdx == 0) {
-        resetSteps << "• Import STEP File";
+        resetSteps << tr("• Import STEP File");
     }
     if (currentIdx >= static_cast<int>(ProcessStep::BoundaryCondition) && targetIdx < 1) {
-        resetSteps << "• Boundary Conditions";
+        resetSteps << tr("• Boundary Conditions");
     }
     if (currentIdx >= static_cast<int>(ProcessStep::Simulate) && targetIdx < 2) {
-        resetSteps << "• Simulate";
+        resetSteps << tr("• Simulate");
     }
     if (currentIdx >= static_cast<int>(ProcessStep::InfillMap) && targetIdx < 3) {
-        resetSteps << "• Build Infill Map";
+        resetSteps << tr("• Build Infill Map");
     }
 
     if (!resetSteps.isEmpty()) {
         message += resetSteps.join("<br>");
     }
 
-    message += "<br><br>Continue?";
+    message += tr("<br><br>Continue?");
 
     return message;
 }

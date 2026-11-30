@@ -1,4 +1,8 @@
-# Strecs3D
+# Strecs3D (繁體中文版 / Traditional Chinese Fork)
+
+> **[繁體中文說明請見 README_ZH_TW.md](README_ZH_TW.md)**  
+> This repository is a **Traditional Chinese (`zh_TW`) localized fork** of [tomohiron907/Strecs3D](https://github.com/tomohiron907/Strecs3D) (based on **v2.1.0**, BSD 3-Clause License).  
+> It defaults to Traditional Chinese UI with built-in **繁體中文 / English** switching in Settings, UTF-8 safe Windows config handling, and pre-built Windows installers.
 
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-blue.svg)](https://github.com/tomohiron907/Strecs3D)
 [![License](https://img.shields.io/badge/license-BSD%203--Clause-blue.svg)](LICENSE)
@@ -6,7 +10,7 @@
 
 ---
 
-[日本語はこちら](README_JP.md)
+[繁體中文](README_ZH_TW.md) | [日本語はこちら](README_JP.md)
 
 ## Overview
 
